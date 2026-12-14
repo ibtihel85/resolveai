@@ -14,7 +14,7 @@ To add a new tool:
     1. Create src/agent/tools/my_tool.py with TOOL_DEFINITION and run()
     2. Import it here
     3. Add TOOL_DEFINITION to TOOL_DEFINITIONS
-    4. Add "tool_name": my_tool.run to _HANDLERS
+    4. Add "tool_name": my_tool to _HANDLERS
     That's it. core.py never needs to change.
 """
 
@@ -45,13 +45,15 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
 ]
 
 # ── Handler registry ──────────────────────────────────────────────────────────
+# Maps tool name -> module. dispatch() resolves `module.run` at call time,
+# so tests can patch e.g. `src.agent.tools.policy_crm_tool.run`.
 _HANDLERS: dict[str, Any] = {
-    "lookup_policy": policy_crm_tool.run,
-    "get_claim_status": claims_tool.run,
-    "search_knowledge_base": knowledge_base_tool.run,
-    "create_ticket": zendesk_tool.run,
-    "book_callback": calendar_tool.run,
-    "notify_slack_escalation": slack_tool.run,
+    "lookup_policy": policy_crm_tool,
+    "get_claim_status": claims_tool,
+    "search_knowledge_base": knowledge_base_tool,
+    "create_ticket": zendesk_tool,
+    "book_callback": calendar_tool,
+    "notify_slack_escalation": slack_tool,
 }
 
 
@@ -68,7 +70,8 @@ async def dispatch(tool_name: str, tool_input: dict[str, Any]) -> dict[str, Any]
     Returns:
         A dict with the tool result — always a dict, never raises.
     """
-    handler = _HANDLERS.get(tool_name)
+    module = _HANDLERS.get(tool_name)
+    handler = module.run if module is not None else None
 
     if handler is None:
         log.warning("tool.unknown", tool_name=tool_name)

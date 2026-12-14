@@ -38,9 +38,8 @@ jobs:
 
       - name: Run ruff lint
         run: ruff check src/ tests/ evaluation/
-        continue-on-error: true
 
-      - name: Run ruff format check
+      - name: Run ruff format check (advisory)
         run: ruff format --check src/ tests/ evaluation/
         continue-on-error: true
 
@@ -110,6 +109,9 @@ jobs:
 
       - name: Run integration tests
         run: pytest tests/integration/ -v --no-cov
+
+      - name: Run conversation-flow and prompt-regression tests
+        run: pytest tests/conversation_flows/ tests/regression/ -v --no-cov
 
       - name: Run full test suite with coverage
         run: |
