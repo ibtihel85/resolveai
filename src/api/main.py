@@ -21,12 +21,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import make_asgi_app
 
 from src.api.routes import chat, voice
 from src.config import settings
 from src.logger import configure_logging, get_logger
-from src.metrics import REQUEST_COUNT, TURN_LATENCY, ESCALATION_COUNT
-from prometheus_client import make_asgi_app
 
 log = get_logger(__name__)
 

@@ -29,8 +29,7 @@ from src.analytics.logger import ConversationLogger
 from src.config import settings
 from src.db.models import get_db
 from src.logger import get_logger
-
-from src.metrics import REQUEST_COUNT, TURN_LATENCY, ESCALATION_COUNT
+from src.metrics import ESCALATION_COUNT, REQUEST_COUNT, TURN_LATENCY
 
 log = get_logger(__name__)
 

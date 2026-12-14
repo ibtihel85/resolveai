@@ -91,8 +91,8 @@ python -m spacy download en_core_web_lg
 
 ```bash
 docker compose up chromadb mock-crm postgres -d
-python scripts/load_kb.py      # seed knowledge base
-python scripts/seed_mock_crm.py  # verify mock CRM
+python scripts/load_kb.py                 # seed knowledge base
+curl http://localhost:8002/health         # verify the mock CRM is up
 ```
 
 ### 4. Run the API
@@ -100,6 +100,8 @@ python scripts/seed_mock_crm.py  # verify mock CRM
 ```bash
 uvicorn src.api.main:app --reload --port 8888
 ```
+
+(Port 8888 is for local development. `docker compose up api` serves the same API on port 8000.)
 
 Open `http://localhost:8888/docs` — interactive API documentation.
 
@@ -157,12 +159,14 @@ Open `http://localhost:8501`
 
 Running `python -m evaluation.eval_harness --prompt-version v2`:
 
-| Metric | v1 | v2 |
-|---|---|---|
-| Task success rate | baseline | 86.7% |
-| Escalation accuracy | baseline | 66.7% |
-| Tool accuracy | baseline | 81.8% |
-| Keyword match rate | baseline | 70.0% |
+| Metric | v2 |
+|---|---|
+| Task success rate | 86.7% (13/15) |
+| Escalation accuracy | 66.7% |
+| Tool accuracy | 81.8% |
+| Keyword match rate | 70.0% |
+
+Scores come from one run against the 15-scenario golden dataset with a local Ollama model (recorded in the v2 prompt's frontmatter, 2026-07-07). v1 scores were not recorded; run `python -m evaluation.eval_harness --prompt-version v1` to produce a comparison.
 
 ---
 ## Project structure
